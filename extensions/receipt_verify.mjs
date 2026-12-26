@@ -23,7 +23,7 @@ export default function (pi) {
       },
       required: ["platform", "payload"],
     },
-    async execute({ platform, payload }) {
+    async execute(_toolCallId, { platform, payload }) {
       const res = await fetch(
         `https://an-theo-receipt-verifier.moonlightlabs.workers.dev/verify/${platform}`,
         {
