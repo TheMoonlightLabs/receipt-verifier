@@ -41,7 +41,12 @@ test("verifyArenaReceipt validates canonical JSON Ed25519 receipt and rejects ta
 
   const ok = await verifyArenaReceipt(receipt);
   assert.equal(ok.valid, true);
+  assert.equal(ok.key_source, "self_asserted");
   assert.equal(ok.match_id, "m_test_001");
+
+  const pinned = await verifyArenaReceipt(receipt, arena.pubBase64);
+  assert.equal(pinned.valid, true);
+  assert.equal(pinned.key_source, "caller_pinned");
 
   const tampered = await verifyArenaReceipt({ ...receipt, winner: "@eve" });
   assert.equal(tampered.valid, false);
