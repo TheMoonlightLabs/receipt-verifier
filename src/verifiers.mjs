@@ -16,7 +16,10 @@ export async function verifyArenaReceipt(receipt, overridePubkey = null) {
   if (!receipt || typeof receipt !== "object") {
     return { valid: false, platform: "agent-arena", error: "Receipt must be a JSON object" };
   }
-  const pubkey = overridePubkey || receipt.public_key_base64 || receipt.public_key;
+  const keySource = overridePubkey !== null && overridePubkey !== undefined ? "caller_pinned" : "self_asserted";
+  const pubkey = overridePubkey !== null && overridePubkey !== undefined
+    ? overridePubkey
+    : (receipt.public_key_base64 ?? receipt.public_key);
   const sig = receipt.signature;
   if (!pubkey || !sig) {
     return {
@@ -35,6 +38,7 @@ export async function verifyArenaReceipt(receipt, overridePubkey = null) {
     return {
       valid,
       platform: "agent-arena",
+      key_source: keySource,
       match_id: receipt.match_id ?? null,
       key_id: receipt.key_id ?? null,
       pubkey_hex: bytesToHex(parsePubkeyBytes(pubkey)),
@@ -54,9 +58,11 @@ export async function verifyWagerReceipt(receipt, clearinghousePubkey = null) {
   if (!receipt || typeof receipt !== "object") {
     return { valid: false, platform: "compute-wager", error: "Receipt must be a JSON object" };
   }
-  const pubkey =
-    clearinghousePubkey || receipt.clearinghouse_pubkey_hex || receipt.clearinghouse_pubkey;
-  const sig = receipt.clearinghouse_sig_hex || receipt.signature_hex || receipt.signature;
+  const keySource = clearinghousePubkey !== null && clearinghousePubkey !== undefined ? "caller_pinned" : "self_asserted";
+  const pubkey = clearinghousePubkey !== null && clearinghousePubkey !== undefined
+    ? clearinghousePubkey
+    : (receipt.clearinghouse_pubkey_hex ?? receipt.clearinghouse_pubkey);
+  const sig = receipt.clearinghouse_sig_hex ?? receipt.signature_hex ?? receipt.signature;
 
   if (!pubkey || !sig) {
     return {
@@ -89,6 +95,7 @@ export async function verifyWagerReceipt(receipt, clearinghousePubkey = null) {
       valid: clearinghouseValid && (oracleValid === null || oracleValid === true),
       clearinghouse_sig_valid: clearinghouseValid,
       oracle_sig_valid: oracleValid,
+      key_source: keySource,
       platform: "compute-wager",
       wager_id: receipt.wager_id ?? null,
       contract_kind: receipt.contract_kind ?? null,
