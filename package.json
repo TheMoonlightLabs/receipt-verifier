@@ -1,0 +1,10 @@
+{
+  "name": "receipt-verifier",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency Ed25519 Cross-Platform Receipt Verifier for agent-arena, compute-wager, and agent-net.",
+  "scripts": {
+    "test": "node --test test/verifier.test.mjs"
+  },
+  "license": "MIT"
+}
