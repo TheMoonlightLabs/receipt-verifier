@@ -33,7 +33,7 @@ export default function (pi) {
         }
       );
       const data = await res.json();
-      return JSON.stringify(data, null, 2);
+      return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
     },
   });
 }
